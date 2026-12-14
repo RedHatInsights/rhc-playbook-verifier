@@ -6,7 +6,10 @@ from subprocess import CompletedProcess
 from tempfile import TemporaryDirectory
 from typing import Generator
 
-from rhc_playbook_lib.constants import TEMPORARY_DIRECTORY_PREFIX
+from rhc_playbook_lib.constants import (
+    TEMP_DIR,
+    TEMP_DIR_GPG_PREFIX,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -18,14 +21,15 @@ def temp_gpg_dir(key: Path) -> Generator[Path, None, None]:
     GPG commands can be run against this directory, with the ``--homedir`` flag. On teardown, delete
     the GPG socket in the directory, then delete the directory.
     """
-    with TemporaryDirectory(prefix=TEMPORARY_DIRECTORY_PREFIX) as dir:
+
+    with TemporaryDirectory(dir=TEMP_DIR, prefix=TEMP_DIR_GPG_PREFIX) as tmp_dir:
         subprocess.run(
-            ["/usr/bin/gpg", "--homedir", dir, "--import", str(key.absolute())],
+            ["/usr/bin/gpg", "--homedir", tmp_dir, "--import", str(key.absolute())],
             check=True,
             capture_output=True,
         )
         try:
-            yield Path(dir)
+            yield Path(tmp_dir)
         finally:
             # `gpgconf --kill` was added in GnuPG 2.1.0-beta2 and `--kill all` exists since 2.1.18.
             #

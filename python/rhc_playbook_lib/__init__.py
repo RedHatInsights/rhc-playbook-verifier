@@ -13,7 +13,7 @@ from typing import Any
 import yaml
 
 from rhc_playbook_lib import crypto
-from rhc_playbook_lib.constants import TEMPORARY_DIRECTORY_PREFIX
+from rhc_playbook_lib.constants import TEMP_DIR, TEMP_DIR_PREFIX
 from rhc_playbook_lib.serialization import Loader, serialize_play
 
 logger = logging.getLogger(__name__)
@@ -151,7 +151,7 @@ def verify_play(play: dict, gpg_key: bytes) -> bytes:
             f"The signature for play '{play_name}' is not a valid base64 string."
         ) from e
 
-    with tempfile.TemporaryDirectory(prefix=TEMPORARY_DIRECTORY_PREFIX) as temp_dir:
+    with tempfile.TemporaryDirectory(dir=TEMP_DIR, prefix=TEMP_DIR_PREFIX) as temp_dir:
         temp_path = pathlib.Path(temp_dir)
 
         digest_file = temp_path / "digest"

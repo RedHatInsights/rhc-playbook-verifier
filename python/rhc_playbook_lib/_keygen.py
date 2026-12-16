@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 from typing import Generator
 
 import rhc_playbook_lib as lib
-from rhc_playbook_lib.constants import TEMPORARY_DIRECTORY_PREFIX
+from rhc_playbook_lib.constants import TEMP_DIR_GPG_PREFIX
 
 logger = logging.getLogger(__name__)
 
@@ -22,7 +22,7 @@ def _generate_keys() -> Generator[Path, None, None]:
 
     Yield the path to the directory into which keys are generated.
     """
-    with TemporaryDirectory(prefix=TEMPORARY_DIRECTORY_PREFIX) as gpg_tmp_dir_str:
+    with TemporaryDirectory(prefix=TEMP_DIR_GPG_PREFIX) as gpg_tmp_dir_str:
         gpg_tmp_dir = Path(gpg_tmp_dir_str)
         logger.debug(f"Generating GPG keys into {gpg_tmp_dir}.")
         instructions_file = gpg_tmp_dir / "keygen"
